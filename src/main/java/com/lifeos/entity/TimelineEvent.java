@@ -8,6 +8,7 @@ import com.lifeos.enums.TimelineEventType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -35,9 +36,13 @@ public class TimelineEvent {
 	
 	private LocalDateTime createdAt = LocalDateTime.now();
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="workspace_id")
 	private Workspace workspace;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "actor_id")
+	private User actor;
 
 	public Long getId() {
 		return id;
@@ -102,7 +107,13 @@ public class TimelineEvent {
 	public void setWorkspace(Workspace workspace) {
 		this.workspace = workspace;
 	}
-	
-	
-	
+
+	public User getActor() {
+		return actor;
+	}
+
+	public void setActor(User actor) {
+		this.actor = actor;
+	}
+
 }

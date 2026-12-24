@@ -1,11 +1,11 @@
 package com.lifeos.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.lifeos.enums.WorkspaceRole;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -21,14 +21,12 @@ public class WorkspaceMember {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="workspace_id")
-	@JsonBackReference
 	private Workspace workspace;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="user_id")
-	@JsonBackReference
 	private User user;
 	
 	@Enumerated(EnumType.STRING)

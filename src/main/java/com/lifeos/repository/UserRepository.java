@@ -9,7 +9,11 @@ import com.lifeos.entity.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-	
+
 	Optional<User> findByUsername(String username);
-	Optional<User> findByEmail(String email);
+
+	boolean existsByUsernameIgnoreCase(String username);
+
+	boolean existsByEmailIgnoreCase(String email);
+
 }

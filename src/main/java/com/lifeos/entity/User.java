@@ -1,9 +1,7 @@
 package com.lifeos.entity;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.lifeos.enums.Role;
 
 import jakarta.persistence.Column;
@@ -13,7 +11,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -33,36 +30,15 @@ public class User {
 	@Column(nullable=false)
 	private String password;
 	
+	@Column(nullable=false)
 	@Enumerated(EnumType.STRING)
-	private Role role;
+	private Role role = Role.MEMBER;
 	
-	@OneToMany(mappedBy="owner")
-	private List<Workspace> workspaces;
-	
-	@OneToMany(mappedBy = "user")
-	@JsonManagedReference
-	private List<WorkspaceMember> workspaceMembership;
-	private LocalDateTime craetedAt;
+	private LocalDateTime createdAt = LocalDateTime.now();
 	
 	//Getters and Setters
 	public long getId() {
 		return id;
-	}
-
-	public List<Workspace> getWorkspaces() {
-		return workspaces;
-	}
-
-	public void setWorkspaces(List<Workspace> workspaces) {
-		this.workspaces = workspaces;
-	}
-
-	public List<WorkspaceMember> getWorkspaceMembership() {
-		return workspaceMembership;
-	}
-
-	public void setWorkspaceMembership(List<WorkspaceMember> workspaceMembership) {
-		this.workspaceMembership = workspaceMembership;
 	}
 
 	public void setId(long id) {
@@ -101,12 +77,12 @@ public class User {
 		this.role = role;
 	}
 
-	public LocalDateTime getCraetedAt() {
-		return craetedAt;
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
 	}
 
-	public void setCraetedAt(LocalDateTime craetedAt) {
-		this.craetedAt = craetedAt;
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
 	}
 	
 	
