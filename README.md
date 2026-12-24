@@ -19,11 +19,11 @@
 
 ## ✨ Current Features
 
-### 👤 User & Role Management
-- User Registration & Management
-- Role-Based Access Control
-- Basic Authentication (Spring Security)
-- DTO Validation
+- **Users:** registration, HTTP Basic sign-in, hashed passwords, platform roles
+- **Workspaces:** separate areas for family, freelance, farm and so on, each with its own members and roles
+- **Parties:** people and organizations, with roles such as doctor, bank or client, and search
+- **Document vault:** upload, download, tag and search files, each with a SHA-256 checksum
+- **Timeline:** who did what in a workspace, newest first
 
 ---
 
@@ -32,9 +32,9 @@
 | Module | Description | Status |
 |---|---|---|
 | User Management | Auth, roles, validation | ✅ Done |
-| Workspace Management | Multi-workspace support | 🔄 Planned |
-| Person Management | Family & contacts | 🔄 Planned |
-| Document Vault | Secure document storage | 🔄 Planned |
+| Workspace Management | Multi-workspace support | ✅ Done |
+| Person Management | Family & contacts | ✅ Done |
+| Document Vault | Secure document storage | ✅ Done |
 | Investment Tracking | MF, gold, SIP tracking | 🔄 Planned |
 | Knowledge Management | Notes, learnings, resources | 🔄 Planned |
 | Passbook Vault Integration | Bank account management | 🔄 Planned |
@@ -50,6 +50,7 @@
 | Spring Boot | 3.x |
 | Spring Security | Latest |
 | Spring Data JPA | Latest |
+| Flyway | Latest |
 | PostgreSQL | Latest |
 | Maven | Latest |
 
@@ -59,44 +60,108 @@
 
 ### Prerequisites
 - Java 21+
-- PostgreSQL
-- Maven
+- PostgreSQL, or Docker to run it
+
+### Try It
+
+Needs only Java 21. This uses a temporary database that is discarded when you stop it, so it
+never touches your own.
+
+```bash
+./mvnw spring-boot:test-run      # on Windows: .\mvnw.cmd spring-boot:test-run
+```
+
+Then open http://localhost:8080/swagger-ui.html.
 
 ### Run Locally
 
 ```bash
-# Clone the repository
 git clone https://github.com/ajinkyaedu6643/lifeos-platform.git
-
-# Navigate to project
 cd lifeos-platform
 
-# Configure database in application.properties
-# spring.datasource.url=jdbc:postgresql://localhost:5432/lifeos
+# Start PostgreSQL (skip this if you already run your own)
+docker compose up -d
 
-# Run the application
 ./mvnw spring-boot:run
 ```
 
+Open http://localhost:8080/swagger-ui.html to browse and try the API. Register the first
+user there, then click **Authorize** to sign in. **The first user to register becomes the
+SUPER_ADMIN**, so do this before anyone else can reach the server. Put the application behind
+HTTPS before you use it over a network, because Basic authentication sends the password with
+every request.
+
+### Configuration
+
+Set these environment variables, or put Spring properties in
+`src/main/resources/application-local.properties`, which Git ignores.
+
+| Variable | Default |
+|---|---|
+| `LIFEOS_DB_URL` | `jdbc:postgresql://localhost:5432/lifeos` |
+| `LIFEOS_DB_USERNAME` | `lifeos` |
+| `LIFEOS_DB_PASSWORD` | `lifeos` |
+| `LIFEOS_STORAGE_ROOT` | `./data/documents` |
+
+Back up the database and the storage folder together: one holds the document details, the
+other the files.
+
+### Upgrading a database from before Flyway
+
+Back it up, then start the application. It upgrades the schema, hashes the plain-text
+passwords (users keep the password they have) and sets each workspace's owner. This cannot be
+undone without the backup.
+
+### Test
+
+```bash
+./mvnw test
+```
+
+The tests start their own PostgreSQL, so they need neither Docker nor a database.
+
 ---
 
-## 📁 Project Structure
+## 🔌 API
+
+| Path | Methods | Purpose |
+|---|---|---|
+| `/api/users` | POST, GET | Register (public), list users (administrators) |
+| `/api/users/me` | GET | The signed-in user |
+| `/api/users/me/password` | PUT | Change password |
+| `/api/users/{id}/role` | PUT | Change a platform role (SUPER_ADMIN) |
+| `/api/workspaces`, `/{id}` | POST, GET, PUT | Manage workspaces |
+| `/api/workspaces/{id}/members`, `/{userId}` | GET, POST, PUT, DELETE | Manage members |
+| `/api/workspaces/{id}/timeline` | GET | Activity |
+| `/api/parties`, `/{id}` | POST, GET, PUT, DELETE | People and organizations; filter with `workspaceId`, `type`, `role`, `q` |
+| `/api/tags`, `/{id}` | POST, GET, PUT, DELETE | Tags |
+| `/api/documents`, `/{id}` | POST, GET, PUT, DELETE | Documents; filter with `workspaceId`, `tagId`, `q` |
+| `/api/documents/{id}/content` | GET | Download the file |
+
+Parties, documents and the timeline are paged with `page` and `size`. Errors use the
+[problem detail](https://www.rfc-editor.org/rfc/rfc9457) format.
+
+---
+
+## 🏗️ Design
 
 ```
-lifeos-platform/
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/lifeos/
-│       │       ├── user/         # User & Role management
-│       │       ├── security/     # Spring Security config
-│       │       ├── common/       # Shared DTOs, exceptions
-│       │       └── config/       # App configuration
-│       └── resources/
-│           └── application.properties
-├── pom.xml
-└── README.md
+controller  →  service  →  repository  →  PostgreSQL
+                  ├── WorkspaceAccessService   who may do what in a workspace
+                  ├── TimelineService          records every change
+                  └── DocumentStorage          file contents (local disk)
 ```
+
+- **The workspace is the security boundary.** Parties, tags, documents and events each belong to
+  one workspace. Anyone who is not a member gets a 404, and that includes platform administrators.
+- **Two kinds of roles.** The platform role covers accounts. The workspace role covers content:
+  VIEWER reads, MEMBER edits, ADMIN also manages members, and the single OWNER also manages ADMINs.
+- **Flyway owns the schema.** Add a new file in `src/main/resources/db/migration` for each change
+  and never edit one that has run. Hibernate only checks that the entities match.
+- **Entities stay inside the services.** Controllers accept and return records from `dto`.
+
+To add a module, follow `Party`: a migration, an entity, a service that calls
+`WorkspaceAccessService` first and `TimelineService` after a change, and an API test.
 
 ---
 

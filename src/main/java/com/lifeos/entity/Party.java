@@ -1,12 +1,19 @@
 package com.lifeos.entity;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
+import com.lifeos.enums.PartyRole;
 import com.lifeos.enums.PartyType;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,6 +33,12 @@ public class Party {
 	
 	@Enumerated(EnumType.STRING)
 	private PartyType type;
+
+	@ElementCollection
+	@CollectionTable(name = "party_roles", joinColumns = @JoinColumn(name = "party_id"))
+	@Column(name = "role")
+	@Enumerated(EnumType.STRING)
+	private Set<PartyRole> roles = new HashSet<>();
 	
 	private String email;
 	
@@ -35,7 +48,7 @@ public class Party {
 	
 	private LocalDateTime createdAt = LocalDateTime.now();
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "workspace_id")
 	private Workspace workspace;
 
@@ -102,6 +115,13 @@ public class Party {
 	public void setWorkspace(Workspace workspace) {
 		this.workspace = workspace;
 	}
-	
-	
+
+	public Set<PartyRole> getRoles() {
+		return roles;
+	}
+
+	public void setRoles(Set<PartyRole> roles) {
+		this.roles = roles;
+	}
+
 }

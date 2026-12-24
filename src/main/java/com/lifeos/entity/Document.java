@@ -1,20 +1,20 @@
-/**
- * 
- */
 package com.lifeos.entity;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/**
- * 
- */
 
 @Entity
 @Table(name = "documents")
@@ -32,11 +32,19 @@ public class Document {
 	private String description;
 	private LocalDateTime uploadAt = LocalDateTime.now();
 
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	private Workspace workspace;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	private Party uploadedBy;
+
+	private String originalFilename;
+
+	@ManyToMany
+	@JoinTable(name = "document_tags",
+			joinColumns = @JoinColumn(name = "document_id"),
+			inverseJoinColumns = @JoinColumn(name = "tag_id"))
+	private Set<Tag> tags = new HashSet<>();
 
 	public Long getId() {
 		return id;
@@ -117,6 +125,21 @@ public class Document {
 	public void setUploadedBy(Party uploadedBy) {
 		this.uploadedBy = uploadedBy;
 	}
-	
-	
+
+	public String getOriginalFilename() {
+		return originalFilename;
+	}
+
+	public void setOriginalFilename(String originalFilename) {
+		this.originalFilename = originalFilename;
+	}
+
+	public Set<Tag> getTags() {
+		return tags;
+	}
+
+	public void setTags(Set<Tag> tags) {
+		this.tags = tags;
+	}
+
 }
