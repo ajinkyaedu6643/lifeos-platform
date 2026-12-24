@@ -62,6 +62,17 @@
 - Java 21+
 - PostgreSQL, or Docker to run it
 
+### Try It
+
+Needs only Java 21. This uses a temporary database that is discarded when you stop it, so it
+never touches your own.
+
+```bash
+./mvnw spring-boot:test-run      # on Windows: .\mvnw.cmd spring-boot:test-run
+```
+
+Then open http://localhost:8080/swagger-ui.html.
+
 ### Run Locally
 
 ```bash
